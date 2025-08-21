@@ -1,0 +1,31 @@
+{
+  "company": "Bolto",
+  "lastUpdated": "2024-08-01",
+  "policies": {
+    "ptoPolicy": {
+      "title": "Paid Time Off (PTO) Policy",
+      "content": "All full-time employees receive 20 vacation days per year, accrued monthly. Part-time employees receive prorated PTO based on hours worked. PTO requests must be submitted at least 2 weeks in advance through our HR portal. Maximum carryover is 5 days to the following year.",
+      "keywords": ["vacation", "PTO", "time off", "days off", "holiday", "leave"]
+    },
+    "remoteWorkPolicy": {
+      "title": "Remote Work Policy", 
+      "content": "Bolto supports hybrid work arrangements. Employees may work remotely up to 3 days per week with manager approval. Core collaboration hours are 10 AM - 3 PM PST when all team members should be available. Home office equipment stipend of $500 annually is provided.",
+      "keywords": ["remote work", "work from home", "hybrid", "flexible work", "home office"]
+    },
+    "dressCode": {
+      "title": "Dress Code Policy",
+      "content": "Bolto maintains a casual dress code. Business casual attire is required for client meetings and external events. Offensive graphics, overly revealing clothing, and flip-flops are not permitted. Use good judgment and dress appropriately for your role and daily activities.",
+      "keywords": ["dress code", "attire", "clothing", "business casual", "appearance"]
+    },
+    "codeOfConduct": {
+      "title": "Code of Conduct",
+      "content": "All employees must treat colleagues with respect and professionalism. Harassment, discrimination, or inappropriate behavior will not be tolerated. Report any concerns to HR immediately. We foster an inclusive environment where everyone can thrive.",
+      "keywords": ["conduct", "behavior", "harassment", "discrimination", "respect", "professionalism"]
+    },
+    "attendancePolicy": {
+      "title": "Attendance Policy",
+      "content": "Standard work hours are 9 AM - 6 PM PST, Monday through Friday. Flexible start times between 8-10 AM are permitted with manager approval. If you need to be absent, notify your manager and team as early as possible. Sick days are separate from PTO.",
+      "keywords": ["attendance", "work hours", "schedule", "flexible hours", "absent", "sick days"]
+    }
+  }
+}

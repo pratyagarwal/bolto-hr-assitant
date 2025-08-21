@@ -1,0 +1,36 @@
+{
+  "company": "Bolto",
+  "lastUpdated": "2024-08-01",
+  "benefits": {
+    "healthInsurance": {
+      "title": "Health Insurance Plans",
+      "content": "Bolto offers three health insurance options: Basic PPO (company pays 80%), Premium PPO (company pays 90%), and HSA Plan (company pays 100% + $1000 HSA contribution). Dental and vision are included. Coverage starts on your first day of employment.",
+      "keywords": ["health insurance", "medical", "dental", "vision", "PPO", "HSA", "coverage"]
+    },
+    "retirement401k": {
+      "title": "401k Retirement Plan",
+      "content": "Bolto matches 100% of your contributions up to 6% of your salary. You're immediately vested in your contributions and vested in company matching after 2 years. Multiple investment options available through Fidelity. Financial planning resources provided.",
+      "keywords": ["401k", "retirement", "matching", "vested", "contributions", "Fidelity", "savings"]
+    },
+    "vacationDays": {
+      "title": "Vacation and Time Off",
+      "content": "Full-time employees receive 20 vacation days annually, 10 sick days, and 12 company holidays. Additional personal days may be granted for special circumstances. Unlimited sick days for serious health conditions with doctor's note.",
+      "keywords": ["vacation days", "sick days", "holidays", "personal days", "time off"]
+    },
+    "learningDevelopment": {
+      "title": "Learning & Development Budget",
+      "content": "Each employee receives $2,000 annually for professional development including conferences, online courses, certifications, and books. Additional budget available for manager-approved training. Conference travel expenses covered separately.",
+      "keywords": ["learning", "development", "training", "conferences", "courses", "certifications", "budget"]
+    },
+    "maternityPaternity": {
+      "title": "Parental Leave",
+      "content": "New parents receive 12 weeks paid parental leave (birth or adoption). Additional 4 weeks unpaid leave available. Flexible return-to-work arrangements supported. Lactation rooms available in all offices.",
+      "keywords": ["maternity", "paternity", "parental leave", "birth", "adoption", "lactation"]
+    },
+    "lifeInsurance": {
+      "title": "Life and Disability Insurance",
+      "content": "Bolto provides 2x annual salary life insurance at no cost. Additional coverage available for purchase. Short-term and long-term disability insurance included. Accidental death and dismemberment coverage provided.",
+      "keywords": ["life insurance", "disability", "accidental death", "coverage", "salary"]
+    }
+  }
+}

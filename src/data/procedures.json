@@ -1,0 +1,36 @@
+{
+  "company": "Bolto",
+  "lastUpdated": "2024-08-01",
+  "procedures": {
+    "expenseReports": {
+      "title": "How to Submit Expense Reports",
+      "content": "1. Log into the Expensify app or portal 2. Take photos of receipts immediately after purchase 3. Categorize expenses (travel, meals, equipment, etc.) 4. Submit monthly by the 5th of each month 5. Expenses over $100 require manager pre-approval 6. Reimbursement processed within 5 business days",
+      "keywords": ["expense report", "expenses", "receipts", "reimbursement", "Expensify", "submit"]
+    },
+    "timeOffRequest": {
+      "title": "How to Request Time Off",
+      "content": "1. Check team calendar for conflicts 2. Submit request in BambooHR at least 2 weeks in advance 3. Include coverage plan for your responsibilities 4. Manager will approve within 3 business days 5. Add approved time off to team calendar 6. Set up out-of-office email before leaving",
+      "keywords": ["time off", "vacation request", "PTO request", "BambooHR", "approval", "calendar"]
+    },
+    "itSupport": {
+      "title": "IT Support and Help Desk",
+      "content": "For technical issues: 1. Try restarting your device first 2. Check our IT knowledge base at help.bolto.com 3. Submit ticket via Slack #it-support channel 4. For urgent issues, call IT hotline: (555) 123-4567 5. Include screenshots and error messages 6. Response time: 2 hours for urgent, 24 hours for standard",
+      "keywords": ["IT support", "technical issues", "help desk", "tickets", "computer problems", "software"]
+    },
+    "onboardingProcess": {
+      "title": "New Employee Onboarding",
+      "content": "Week 1: Complete I-9, tax forms, and benefits enrollment. Receive laptop and access credentials. Attend orientation and meet your team. Week 2: Shadow team members and complete training modules. Set up 1:1s with manager. Week 3: Begin working on starter projects with mentorship.",
+      "keywords": ["onboarding", "new employee", "orientation", "training", "first day", "setup"]
+    },
+    "performanceReview": {
+      "title": "Performance Review Process",
+      "content": "Reviews occur twice yearly (June and December). Process: 1. Complete self-assessment 2. Gather peer feedback 3. Manager conducts review meeting 4. Set goals for next period 5. Development plan created 6. Compensation review follows in subsequent month",
+      "keywords": ["performance review", "evaluation", "feedback", "goals", "assessment", "development"]
+    },
+    "changeHealthBenefits": {
+      "title": "How to Change Health Benefits",
+      "content": "Benefits can be changed during: 1. Annual open enrollment (October) 2. Qualifying life events (marriage, birth, job change) 3. Log into BambooHR benefits portal 4. Review plan options and costs 5. Submit changes before deadline 6. Changes effective first of following month",
+      "keywords": ["health benefits", "change benefits", "open enrollment", "life events", "BambooHR"]
+    }
+  }
+}
