@@ -16,68 +16,46 @@ export default function MessageBubble({ message, isUser, time, sender, showTail 
   if (isUser) {
     return (
       <div className="flex items-end justify-end mb-2">
-        <div className="flex flex-row items-center">
+        <div className="max-w-xs">
           {/* Message content */}
           <div 
-            className="flex flex-row items-center" 
+            className="px-3 py-2 rounded-lg"
             style={{ 
-              background: '#007AFF',
-              borderRadius: showTail ? '6px 0px 0px 6px' : '6px',
-              padding: '4px 0px 4px 8px'
+              backgroundColor: '#007AFF',
+              borderRadius: '18px 18px 4px 18px'
             }}
           >
-            <div className="flex flex-col justify-center items-start gap-1 px-3 py-2">
-              <div className="flex flex-row justify-between items-end w-full">
-                <div className="flex-1">
-                  <p 
-                    className="text-white"
-                    style={{
-                      fontFamily: 'var(--font-inter), Inter, sans-serif',
-                      fontSize: '14px',
-                      lineHeight: '20px',
-                      fontWeight: 400
-                    }}
-                  >
-                    {message}
-                  </p>
-                </div>
-                <div className="flex flex-row items-end gap-1 ml-2">
-                  <span 
-                    className="text-white text-xs"
-                    style={{
-                      fontFamily: 'var(--font-inter), Inter, sans-serif',
-                      fontSize: '12px',
-                      lineHeight: '14px',
-                      fontWeight: 400
-                    }}
-                  >
-                    {time}
-                  </span>
-                  {/* Read receipt checkmarks */}
-                  <div className="w-4 h-2 relative">
-                    <svg width="16" height="8" viewBox="0 0 16 8" fill="none" className="absolute">
-                      <path d="M1 4L4 7L7 1" stroke="#81E299" strokeWidth="1" fill="none"/>
-                      <path d="M6 4L9 7L12 1" stroke="#81E299" strokeWidth="1" fill="none"/>
-                    </svg>
-                  </div>
-                </div>
-              </div>
+            <p 
+              className="text-white"
+              style={{
+                fontFamily: 'var(--font-inter), Inter, sans-serif',
+                fontSize: '14px',
+                lineHeight: '20px',
+                fontWeight: 400,
+                margin: 0
+              }}
+            >
+              {message}
+            </p>
+            <div className="mt-1 text-right">
+              <span 
+                className="text-white opacity-75"
+                style={{
+                  fontFamily: 'var(--font-inter), Inter, sans-serif',
+                  fontSize: '12px',
+                  lineHeight: '14px',
+                  fontWeight: 400
+                }}
+              >
+                {time}
+              </span>
+              {/* Read receipt checkmarks */}
+              <svg width="16" height="8" viewBox="0 0 16 8" fill="none" className="inline ml-1">
+                <path d="M1 4L4 7L7 1" stroke="rgba(255,255,255,0.7)" strokeWidth="1" fill="none"/>
+                <path d="M6 4L9 7L12 1" stroke="rgba(255,255,255,0.7)" strokeWidth="1" fill="none"/>
+              </svg>
             </div>
           </div>
-          
-          {/* Message tail */}
-          {showTail && (
-            <div className="flex flex-col justify-center items-start h-full">
-              <div className="w-4 h-3">
-                <svg width="15" height="12" viewBox="0 0 15 12" fill="none">
-                  <path d="M0 0H6V12C6 12 6 8 0 8V0Z" fill="#007AFF"/>
-                  <path d="M6 0L14.72 11.12L6 12V0Z" fill="#007AFF"/>
-                </svg>
-              </div>
-              <div className="w-2 h-5" style={{ background: '#007AFF' }}></div>
-              <div className="w-2 h-2" style={{ background: '#007AFF' }}></div>
-            </div>
-          )}
         </div>
       </div>
     );

@@ -1,13 +1,121 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, Maximize2, Minimize2 } from 'lucide-react';
 import ChatButton from './ChatButton';
 import MessageBubble from './MessageBubble';
 
+interface Message {
+  id: string;
+  message: string;
+  isUser: boolean;
+  time: string;
+  sender?: {
+    name: string;
+    role: string;
+    avatar: string;
+  };
+}
+
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: '1',
+      message: "Hi! I'm your HR assistant. I can help you with questions about benefits, policies, payroll, and more. What can I help you with today?",
+      isUser: false,
+      time: "Just now",
+      sender: {
+        name: "HR Assistant",
+        role: "AI Assistant",
+        avatar: "#007AFF"
+      }
+    }
+  ]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const sendMessage = async () => {
+    if (!inputValue.trim() || isLoading) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      message: inputValue,
+      isUser: true,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: inputValue,
+          conversationHistory: messages.filter(m => m.isUser || m.sender?.name === "HR Assistant").slice(-10) // Last 10 messages for context
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get response');
+      }
+
+      const data = await response.json();
+
+      const assistantMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        message: data.message,
+        isUser: false,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        sender: {
+          name: "HR Assistant",
+          role: "AI Assistant",
+          avatar: "#007AFF"
+        }
+      };
+
+      setMessages(prev => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error('Chat error:', error);
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        message: "Sorry, I'm having trouble connecting right now. Please try again.",
+        isUser: false,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        sender: {
+          name: "HR Assistant",
+          role: "AI Assistant",
+          avatar: "#007AFF"
+        }
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
 
   return (
     <>
@@ -17,10 +125,16 @@ export default function ChatWidget() {
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1, 
+              y: 0,
+              width: isExpanded ? 600 : 480,
+              height: isExpanded ? 750 : 650
+            }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed bottom-6 right-6 w-96 h-[500px] bg-white border border-gray-200 rounded-lg shadow-2xl z-50 flex flex-col overflow-hidden"
+            className="fixed bottom-6 right-6 bg-white border border-gray-200 rounded-lg shadow-2xl z-50 flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
@@ -36,12 +150,29 @@ export default function ChatWidget() {
                   <p className="text-xs text-gray-500" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>Online now</p>
                 </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <X size={16} className="text-gray-500" />
-              </button>
+              <div className="flex items-center space-x-2">
+                {/* Expand/Collapse Button */}
+                <button
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                  title={isExpanded ? "Collapse" : "Expand"}
+                >
+                  {isExpanded ? (
+                    <Minimize2 size={16} className="text-gray-500" />
+                  ) : (
+                    <Maximize2 size={16} className="text-gray-500" />
+                  )}
+                </button>
+                
+                {/* Close Button */}
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                  title="Close"
+                >
+                  <X size={16} className="text-gray-500" />
+                </button>
+              </div>
             </div>
 
             {/* Messages Area */}
@@ -61,18 +192,83 @@ export default function ChatWidget() {
                 </span>
               </div>
               
-              {/* Welcome message from HR Assistant */}
-              <MessageBubble 
-                message="Hi! I'm your HR assistant. I can help you with questions about benefits, policies, payroll, and more. What can I help you with today?" 
-                isUser={false} 
-                time="Just now"
-                sender={{
-                  name: "HR Assistant",
-                  role: "AI Assistant",
-                  avatar: "#007AFF"
-                }}
-                showTail={true}
-              />
+              {/* Dynamic Messages */}
+              {messages.map((msg, index) => (
+                <MessageBubble 
+                  key={msg.id}
+                  message={msg.message} 
+                  isUser={msg.isUser} 
+                  time={msg.time}
+                  sender={msg.sender}
+                  showTail={index === messages.length - 1 || messages[index + 1]?.isUser !== msg.isUser}
+                />
+              ))}
+              
+              {/* Loading indicator */}
+              {isLoading && (
+                <div className="flex items-start mb-4 gap-2">
+                  <div className="w-8 h-8 relative flex-shrink-0">
+                    <div 
+                      className="w-8 h-8 rounded-full border-2"
+                      style={{ 
+                        backgroundColor: '#F2F2F7',
+                        borderColor: 'rgba(30, 30, 30, 0.1)'
+                      }}
+                    ></div>
+                    <div 
+                      className="absolute w-2.5 h-2.5 rounded-full border"
+                      style={{
+                        backgroundColor: '#34C759',
+                        borderColor: '#FFFFFF',
+                        borderWidth: '1.25px',
+                        bottom: '0px',
+                        right: '0px'
+                      }}
+                    ></div>
+                  </div>
+                  <div className="flex flex-col max-w-xs">
+                    <div className="flex flex-row items-center gap-2 mb-1">
+                      <span 
+                        style={{
+                          fontFamily: 'var(--font-inter), Inter, sans-serif',
+                          fontSize: '14px',
+                          lineHeight: '18px',
+                          fontWeight: 600,
+                          color: '#2C2C2E'
+                        }}
+                      >
+                        HR Assistant
+                      </span>
+                      <span 
+                        style={{
+                          fontFamily: 'var(--font-inter), Inter, sans-serif',
+                          fontSize: '12px',
+                          lineHeight: '14px',
+                          fontWeight: 400,
+                          color: '#666668'
+                        }}
+                      >
+                        AI Assistant
+                      </span>
+                    </div>
+                    <div 
+                      className="px-3 py-2 rounded-lg"
+                      style={{
+                        backgroundColor: '#F2F2F7',
+                        borderRadius: '6px'
+                      }}
+                    >
+                      <div className="flex space-x-1">
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              <div ref={messagesEndRef} />
             </div>
 
             {/* Input Area - Figma Design */}
@@ -95,7 +291,11 @@ export default function ChatWidget() {
                   <input
                     type="text"
                     placeholder="Start typing..."
-                    className="w-full text-sm bg-transparent border-none outline-none placeholder-gray-400"
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    disabled={isLoading}
+                    className="w-full text-sm bg-transparent border-none outline-none placeholder-gray-400 disabled:opacity-50"
                     style={{ 
                       color: '#666668',
                       fontFamily: 'var(--font-inter), Inter, sans-serif',
@@ -117,9 +317,13 @@ export default function ChatWidget() {
                   </button>
                   
                   {/* Send Button */}
-                  <button className="w-4 h-4 flex items-center justify-center ml-2">
+                  <button 
+                    onClick={sendMessage}
+                    disabled={!inputValue.trim() || isLoading}
+                    className="w-4 h-4 flex items-center justify-center ml-2 disabled:opacity-50"
+                  >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M1 1L15 8L1 15L6 8L1 1Z" fill="#8E8E93"/>
+                      <path d="M1 1L15 8L1 15L6 8L1 1Z" fill={!inputValue.trim() || isLoading ? "#8E8E93" : "#007AFF"}/>
                     </svg>
                   </button>
                 </div>
