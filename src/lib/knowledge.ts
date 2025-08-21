@@ -22,7 +22,7 @@ function loadKnowledgeBase(): KnowledgeItem[] {
   const knowledgeBase: KnowledgeItem[] = [];
 
   // Load HR policies
-  Object.entries(hrPolicies.policies).forEach(([key, policy]) => {
+  Object.entries(hrPolicies.policies).forEach(([, policy]) => {
     knowledgeBase.push({
       title: policy.title,
       content: policy.content,
@@ -32,7 +32,7 @@ function loadKnowledgeBase(): KnowledgeItem[] {
   });
 
   // Load benefits
-  Object.entries(benefits.benefits).forEach(([key, benefit]) => {
+  Object.entries(benefits.benefits).forEach(([, benefit]) => {
     knowledgeBase.push({
       title: benefit.title,
       content: benefit.content,
@@ -42,7 +42,7 @@ function loadKnowledgeBase(): KnowledgeItem[] {
   });
 
   // Load procedures
-  Object.entries(procedures.procedures).forEach(([key, procedure]) => {
+  Object.entries(procedures.procedures).forEach(([, procedure]) => {
     knowledgeBase.push({
       title: procedure.title,
       content: procedure.content,

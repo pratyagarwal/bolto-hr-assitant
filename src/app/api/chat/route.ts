@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createChatCompletion, prepareMessagesWithContext, type ChatMessage } from '@/lib/openai';
 import { searchKnowledge, formatContextForLLM, isHRRelatedQuery } from '@/lib/knowledge';
 
+interface ConversationHistoryItem {
+  isUser: boolean;
+  message: string;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -25,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Convert conversation history to ChatMessage format
-    const chatHistory: ChatMessage[] = conversationHistory.map((msg: any) => ({
+    const chatHistory: ChatMessage[] = conversationHistory.map((msg: ConversationHistoryItem) => ({
       role: msg.isUser ? 'user' : 'assistant',
       content: msg.message
     }));

@@ -14,7 +14,7 @@ interface MessageBubbleProps {
   showTail?: boolean;
 }
 
-export default function MessageBubble({ message, isUser, time, sender, showTail = true }: MessageBubbleProps) {
+export default function MessageBubble({ message, isUser, time, sender }: MessageBubbleProps) {
   if (isUser) {
     return (
       <div className="flex items-end justify-end mb-2">

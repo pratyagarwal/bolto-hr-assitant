@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Maximize2, Minimize2, Plus, ChevronDown, MessageSquare, MessageCircle, MessageSquarePlus } from 'lucide-react';
+import { X, Maximize2, Minimize2, MessageCircle, MessageSquarePlus } from 'lucide-react';
 import ChatButton from './ChatButton';
 import MessageBubble from './MessageBubble';
 import BoltoAvatar from './BoltoAvatar';
@@ -60,7 +60,7 @@ export default function ChatWidget() {
 
   // Get current active conversation
   const activeConversation = conversations.find(conv => conv.id === activeConversationId);
-  const messages = activeConversation?.messages || [];
+  const messages = useMemo(() => activeConversation?.messages || [], [activeConversation?.messages]);
 
   // Pre-defined suggestions
   const suggestedQuestions = [
