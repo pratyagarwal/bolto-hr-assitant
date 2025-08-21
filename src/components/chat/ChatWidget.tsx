@@ -38,6 +38,19 @@ export default function ChatWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Pre-defined suggestions
+  const suggestedQuestions = [
+    "What are my vacation benefits?",
+    "How do I submit an expense report?", 
+    "What's the company dress code policy?",
+    "Tell me about health insurance options",
+    "How do I request time off?",
+    "What are the remote work guidelines?"
+  ];
+
+  // Check if this is the first conversation (only welcome message)
+  const isFirstConversation = messages.length === 1 && !messages.some(m => m.isUser);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -47,11 +60,28 @@ export default function ChatWidget() {
   }, [messages]);
 
   const sendMessage = async () => {
-    if (!inputValue.trim() || isLoading) return;
+    sendMessageWithText(inputValue);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    setInputValue(suggestion);
+    // Auto-send the suggestion
+    sendMessageWithText(suggestion);
+  };
+
+  const sendMessageWithText = async (messageText: string) => {
+    if (!messageText.trim() || isLoading) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
-      message: inputValue,
+      message: messageText,
       isUser: true,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
@@ -67,8 +97,8 @@ export default function ChatWidget() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          message: inputValue,
-          conversationHistory: messages.filter(m => m.isUser || m.sender?.name === "HR Assistant").slice(-10) // Last 10 messages for context
+          message: messageText,
+          conversationHistory: messages.filter(m => m.isUser || m.sender?.name === "HR Assistant").slice(-10)
         }),
       });
 
@@ -107,13 +137,6 @@ export default function ChatWidget() {
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
     }
   };
 
@@ -203,6 +226,52 @@ export default function ChatWidget() {
                   showTail={index === messages.length - 1 || messages[index + 1]?.isUser !== msg.isUser}
                 />
               ))}
+              
+              {/* Suggested Questions - Only show for first conversation */}
+              {isFirstConversation && !isLoading && (
+                <div className="mt-4 mb-4">
+                  <div className="mb-3">
+                    <span 
+                      style={{
+                        fontFamily: 'var(--font-inter), Inter, sans-serif',
+                        fontSize: '13px',
+                        lineHeight: '16px',
+                        fontWeight: 500,
+                        color: '#666668'
+                      }}
+                    >
+                      Try asking about:
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {suggestedQuestions.map((question, index) => (
+                      <button
+                        key={index}
+                        onClick={() => handleSuggestionClick(question)}
+                        className="px-3 py-2 rounded-full text-sm transition-all duration-200 hover:scale-105"
+                        style={{
+                          backgroundColor: '#F2F2F7',
+                          color: '#2C2C2E',
+                          fontFamily: 'var(--font-inter), Inter, sans-serif',
+                          fontSize: '13px',
+                          lineHeight: '16px',
+                          fontWeight: 400,
+                          border: 'none',
+                          cursor: 'pointer'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = '#E5E5EA';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = '#F2F2F7';
+                        }}
+                      >
+                        {question}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               
               {/* Loading indicator */}
               {isLoading && (
