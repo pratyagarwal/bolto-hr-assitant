@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Maximize2, Minimize2 } from 'lucide-react';
+import { X, Maximize2, Minimize2, Plus, ChevronDown, MessageSquare, MessageCircle } from 'lucide-react';
 import ChatButton from './ChatButton';
 import MessageBubble from './MessageBubble';
 
@@ -18,25 +18,48 @@ interface Message {
   };
 }
 
+interface Conversation {
+  id: string;
+  title: string;
+  messages: Message[];
+  createdAt: Date;
+}
+
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
+  const [showConversationList, setShowConversationList] = useState(false);
+  const conversationListRef = useRef<HTMLDivElement>(null);
+  
+  // Initialize with one default conversation
+  const [conversations, setConversations] = useState<Conversation[]>([
     {
       id: '1',
-      message: "Hi! I'm your HR assistant. I can help you with questions about benefits, policies, payroll, and more. What can I help you with today?",
-      isUser: false,
-      time: "Just now",
-      sender: {
-        name: "HR Assistant",
-        role: "AI Assistant",
-        avatar: "#007AFF"
-      }
+      title: 'New Chat',
+      createdAt: new Date(),
+      messages: [
+        {
+          id: '1',
+          message: "Hi! I'm your HR assistant. I can help you with questions about benefits, policies, payroll, and more. What can I help you with today?",
+          isUser: false,
+          time: "Just now",
+          sender: {
+            name: "HR Assistant",
+            role: "AI Assistant",
+            avatar: "#007AFF"
+          }
+        }
+      ]
     }
   ]);
+  const [activeConversationId, setActiveConversationId] = useState('1');
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Get current active conversation
+  const activeConversation = conversations.find(conv => conv.id === activeConversationId);
+  const messages = activeConversation?.messages || [];
 
   // Pre-defined suggestions
   const suggestedQuestions = [
@@ -59,6 +82,82 @@ export default function ChatWidget() {
     scrollToBottom();
   }, [messages]);
 
+  // Close conversation list when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (conversationListRef.current && !conversationListRef.current.contains(event.target as Node)) {
+        setShowConversationList(false);
+      }
+    };
+
+    if (showConversationList) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showConversationList]);
+
+  // Conversation management functions
+  const createNewConversation = () => {
+    const newConversation: Conversation = {
+      id: Date.now().toString(),
+      title: 'New Chat',
+      createdAt: new Date(),
+      messages: [
+        {
+          id: Date.now().toString(),
+          message: "Hi! I'm your HR assistant. I can help you with questions about benefits, policies, payroll, and more. What can I help you with today?",
+          isUser: false,
+          time: "Just now",
+          sender: {
+            name: "HR Assistant",
+            role: "AI Assistant",
+            avatar: "#007AFF"
+          }
+        }
+      ]
+    };
+    
+    setConversations(prev => [...prev, newConversation]);
+    setActiveConversationId(newConversation.id);
+  };
+
+  const switchConversation = (conversationId: string) => {
+    setActiveConversationId(conversationId);
+  };
+
+  const closeConversation = (conversationId: string) => {
+    if (conversations.length <= 1) return; // Don't close if it's the only conversation
+    
+    setConversations(prev => prev.filter(conv => conv.id !== conversationId));
+    
+    // If we're closing the active conversation, switch to the first available one
+    if (conversationId === activeConversationId) {
+      const remainingConversations = conversations.filter(conv => conv.id !== conversationId);
+      if (remainingConversations.length > 0) {
+        setActiveConversationId(remainingConversations[0].id);
+      }
+    }
+  };
+
+  const updateConversationTitle = (conversationId: string, newTitle: string) => {
+    setConversations(prev => prev.map(conv => 
+      conv.id === conversationId 
+        ? { ...conv, title: newTitle }
+        : conv
+    ));
+  };
+
+  const addMessageToConversation = (conversationId: string, message: Message) => {
+    setConversations(prev => prev.map(conv => 
+      conv.id === conversationId 
+        ? { ...conv, messages: [...conv.messages, message] }
+        : conv
+    ));
+  };
+
   const sendMessage = async () => {
     sendMessageWithText(inputValue);
   };
@@ -77,7 +176,7 @@ export default function ChatWidget() {
   };
 
   const sendMessageWithText = async (messageText: string) => {
-    if (!messageText.trim() || isLoading) return;
+    if (!messageText.trim() || isLoading || !activeConversation) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -86,7 +185,15 @@ export default function ChatWidget() {
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    // Add user message to active conversation
+    addMessageToConversation(activeConversationId, userMessage);
+    
+    // Auto-generate conversation title from first user message
+    if (activeConversation.title === 'New Chat' && isFirstConversation) {
+      const title = messageText.length > 30 ? messageText.substring(0, 30) + '...' : messageText;
+      updateConversationTitle(activeConversationId, title);
+    }
+    
     setInputValue('');
     setIsLoading(true);
 
@@ -98,7 +205,7 @@ export default function ChatWidget() {
         },
         body: JSON.stringify({
           message: messageText,
-          conversationHistory: messages.filter(m => m.isUser || m.sender?.name === "HR Assistant").slice(-10)
+          conversationHistory: activeConversation.messages.filter(m => m.isUser || m.sender?.name === "HR Assistant").slice(-10)
         }),
       });
 
@@ -120,7 +227,7 @@ export default function ChatWidget() {
         }
       };
 
-      setMessages(prev => [...prev, assistantMessage]);
+      addMessageToConversation(activeConversationId, assistantMessage);
     } catch (error) {
       console.error('Chat error:', error);
       const errorMessage: Message = {
@@ -134,7 +241,7 @@ export default function ChatWidget() {
           avatar: "#007AFF"
         }
       };
-      setMessages(prev => [...prev, errorMessage]);
+      addMessageToConversation(activeConversationId, errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -170,10 +277,45 @@ export default function ChatWidget() {
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-gray-800" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>HR Assistant</h3>
-                  <p className="text-xs text-gray-500" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>Online now</p>
+                  <p className="text-xs text-gray-500" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>
+                    {activeConversation?.title === 'New Chat' ? 'Online now' : activeConversation?.title}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
+                {/* New Chat Button */}
+                <button
+                  onClick={createNewConversation}
+                  className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                  title="New chat"
+                >
+                  <Plus size={16} className="text-gray-500" />
+                </button>
+                
+                {/* Conversations List Button - only show if multiple conversations */}
+                {conversations.length > 1 && (
+                  <button
+                    onClick={() => setShowConversationList(!showConversationList)}
+                    className="p-1 hover:bg-gray-100 rounded-full transition-colors relative"
+                    title="All conversations"
+                  >
+                    <MessageCircle size={16} className="text-gray-500" />
+                    {/* Conversation count badge */}
+                    <div 
+                      className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full flex items-center justify-center"
+                      style={{
+                        width: '16px',
+                        height: '16px',
+                        fontSize: '10px',
+                        fontFamily: 'var(--font-inter), Inter, sans-serif',
+                        fontWeight: 600
+                      }}
+                    >
+                      {conversations.length}
+                    </div>
+                  </button>
+                )}
+                
                 {/* Expand/Collapse Button */}
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
@@ -197,6 +339,49 @@ export default function ChatWidget() {
                 </button>
               </div>
             </div>
+
+            {/* Conversation List Dropdown */}
+            {showConversationList && (
+              <div 
+                ref={conversationListRef}
+                className="absolute top-16 right-4 bg-white border border-gray-200 rounded-md shadow-lg z-10 py-1 min-w-64"
+                style={{ maxHeight: '200px', overflowY: 'auto', width: '250px' }}
+              >
+                {conversations.map((conversation) => (
+                  <button
+                    key={conversation.id}
+                    onClick={() => {
+                      switchConversation(conversation.id);
+                      setShowConversationList(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-1.5 text-left hover:bg-gray-50 transition-colors text-sm group ${
+                      conversation.id === activeConversationId ? 'bg-blue-50 text-blue-700' : 'text-gray-700'
+                    }`}
+                    style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}
+                  >
+                    <span className="truncate flex-1 min-w-0">
+                      {conversation.title}
+                    </span>
+                    <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+                      <span className="text-xs text-gray-400">
+                        {conversation.messages.length - 1}
+                      </span>
+                      {conversations.length > 1 && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            closeConversation(conversation.id);
+                          }}
+                          className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-gray-300 rounded transition-all"
+                        >
+                          <X size={10} className="text-gray-500" />
+                        </button>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Messages Area */}
             <div className="flex-1 px-4 py-4 bg-white overflow-y-auto">
