@@ -2,9 +2,10 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Maximize2, Minimize2, Plus, ChevronDown, MessageSquare, MessageCircle } from 'lucide-react';
+import { X, Maximize2, Minimize2, Plus, ChevronDown, MessageSquare, MessageCircle, MessageSquarePlus } from 'lucide-react';
 import ChatButton from './ChatButton';
 import MessageBubble from './MessageBubble';
+import BoltoAvatar from './BoltoAvatar';
 
 interface Message {
   id: string;
@@ -264,17 +265,12 @@ export default function ChatWidget() {
             }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed bottom-6 right-6 bg-white border border-gray-200 rounded-lg shadow-2xl z-50 flex flex-col overflow-hidden"
+            className="fixed bottom-6 right-6 bg-white border border-gray-100 rounded-xl shadow-2xl z-50 flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="flex -space-x-2">
-                  {/* Avatar group based on Figma design */}
-                  <div className="w-6 h-6 rounded-full border-2 border-white" style={{ backgroundColor: '#007AFF' }}></div>
-                  <div className="w-6 h-6 rounded-full bg-green-500 border-2 border-white"></div>
-                  <div className="w-6 h-6 rounded-full bg-purple-500 border-2 border-white"></div>
-                </div>
+                <BoltoAvatar size={24} />
                 <div>
                   <h3 className="text-sm font-semibold text-gray-800" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>HR Assistant</h3>
                   <p className="text-xs text-gray-500" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>
@@ -289,7 +285,7 @@ export default function ChatWidget() {
                   className="p-1 hover:bg-gray-100 rounded-full transition-colors"
                   title="New chat"
                 >
-                  <Plus size={16} className="text-gray-500" />
+                  <MessageSquarePlus size={16} className="text-gray-500" />
                 </button>
                 
                 {/* Conversations List Button - only show if multiple conversations */}

@@ -1,5 +1,7 @@
 'use client';
 
+import BoltoAvatar from './BoltoAvatar';
+
 interface MessageBubbleProps {
   message: string;
   isUser: boolean;
@@ -65,14 +67,8 @@ export default function MessageBubble({ message, isUser, time, sender, showTail 
   return (
     <div className="flex items-start mb-4 gap-2">
       {/* Avatar */}
-      <div className="w-8 h-8 relative flex-shrink-0">
-        <div 
-          className="w-8 h-8 rounded-full border-2"
-          style={{ 
-            backgroundColor: sender?.avatar || '#F2F2F7',
-            borderColor: 'rgba(30, 30, 30, 0.1)'
-          }}
-        ></div>
+      <div className="relative flex-shrink-0">
+        <BoltoAvatar size={32} className="border-2 border-gray-100 rounded-full p-1 bg-white" />
         {/* Online indicator */}
         <div 
           className="absolute w-2.5 h-2.5 rounded-full border"
